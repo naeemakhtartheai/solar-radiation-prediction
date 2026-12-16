@@ -1,103 +1,77 @@
-# Weather Forecast & Prediction Web App 🌦️
+# Solar Radiation Prediction & Forecasting
 
-This is a Flask-based web application that provides two core functionalities:
-1. **Prediction** using a trained machine learning model based on weather-related input features.
-2. **Time-series forecasting** using Facebook's Prophet model to visualize trends over a selected future date range.
+A Flask web app that **predicts solar radiation** from weather readings and **forecasts radiation trends** for a chosen date range. Models were trained on weather-station data from Mardan, Pakistan (June 2023 onward).
 
----
+▶️ Demo video: [`solarRadiation_prediction.mp4`](solarRadiation_prediction.mp4)
 
-## 🚀 Features
+## How it works
 
-- **Predict future outcomes** using weather input features.
-- **Visualize time-series trends** (like temperature, humidity, etc.) using Prophet.
-- Easy-to-use **HTML frontend** to submit data and view graphs.
+```mermaid
+flowchart LR
+    D[(mardan.csv<br/>~8.8k readings)] --> N[training.ipynb]
+    N --> LR[Linear Regression<br/>newmodel.pkl]
+    N --> PR[Prophet<br/>prophet_model.pkl]
+    UI[HTML form] -- POST /predict JSON --> LR
+    UI -- POST /forecast dates --> PR
+    PR --> G[Trend and seasonality<br/>component plots]
+```
 
----
+- **Prediction** (`/predict`): Linear Regression on UNIX time, temperature, pressure, humidity, wind direction, and wind speed.
+- **Forecast** (`/forecast`): a Prophet model of radiation over time, plotted as trend and seasonality components for the dates you pick.
 
-## 🛠️ Tech Stack
+## Model comparison (from `model-training/training.ipynb`)
 
-- **Backend**: Flask, Python
-- **Machine Learning**: scikit-learn, Prophet
-- **Frontend**: HTML (Jinja2 templates)
-- **Visualization**: Matplotlib
+| Model | MAE | RMSE |
+|---|---|---|
+| Linear Regression (shipped) | 271.8 | 335.6 |
+| Ridge (CV) | 271.9 | 335.7 |
+| SGD Regressor | 271.5 | 335.6 |
+| AdaBoost | 327.3 | 360.4 |
+| XGBoost | 264.4 | 324.9 |
 
----
+Errors are in the dataset's radiation units. The linear models perform about the same, and XGBoost is slightly better.
 
-## 📦 Installation
+## Setup
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/yourusername/weather-forecast-app.git
-   cd weather-forecast-app
-Create and activate a virtual environment:
+Python 3.9–3.11.
 
-
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-Install dependencies:
-
-
+```bash
+git clone https://github.com/naeemakhtartheai/solar-radiation-prediction.git
+cd solar-radiation-prediction
+python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-Ensure the following model files are present:
+python app.py                                      # http://127.0.0.1:5000
+```
 
-newmodel.pkl – your trained ML model for predictions
+The prediction model was saved with scikit-learn 1.3.2, which is pinned.
 
-prophet_model.pkl – your trained Prophet time-series model
+## API
 
-Run the app:
+`POST /predict`
 
-
-python app.py
-Open your browser and go to:
-
-
-http://127.0.0.1:5000/
-📈 Predict API
-Endpoint
-POST /predict
-
-Example Input (JSON)
-json
-Copy
-Edit
+```json
 {
-  "UNIXTime": 1377986400,
-  "Temperature": 73.5,
-  "Pressure": 1015.1,
+  "UNIXTime": 1688255700,
+  "Temperature": 31.5,
+  "Pressure": 1008.2,
   "Humidity": 44,
   "WindDirection(Degrees)": 180,
-  "Speed": 12.5
+  "Speed": 3.2
 }
-Example Output
-json
-Copy
-Edit
-{
-  "prediction": 0.756
-}
-📅 Forecast Feature
-Endpoint
-POST /forecast
+```
 
-Form Input
-Start Date: YYYY-MM-DD
+```json
+{ "prediction": 512.3 }
+```
 
-End Date: YYYY-MM-DD
+`POST /forecast` (form fields `start_date`, `end_date` as `YYYY-MM-DD`) returns a page with the forecast plots.
 
-Output
-Forecast trend graph rendered as an image
+## Limitations
 
-📁 Project Structure
+- Errors are large relative to typical radiation values; a linear model can't capture the day/night cycle well. Time-of-day features or a gradient-boosted model would help.
+- The forecast covers at most about 5 years after the training data.
+- The notebook reads the CSV from a local Windows path; change it to `dataset/mardan.csv` to rerun.
 
-weather-forecast-app/
-│
-├── templates/
-│   ├── index.html
-│   └── forecast.html
-│
-├── static/               # Optional: For CSS, JS, or images
-├── app.py                # Main Flask app
-├── newmodel.pkl          # ML model
-├── prophet_model.pkl     # Prophet model
-├── requirements.txt
-└── README.md
+## License
+
+MIT
