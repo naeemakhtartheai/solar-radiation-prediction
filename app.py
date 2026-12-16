@@ -35,7 +35,7 @@ def predict():
     prediction = model.predict(feature_df)
     
     # Return the prediction as a JSON response
-    return jsonify({'prediction': prediction[0]})
+    return jsonify({'prediction': float(prediction[0])})
 
 
 ###
@@ -44,6 +44,8 @@ import pandas as pd
 from flask import Flask, render_template, request, redirect, url_for
 from prophet import Prophet
 import pickle
+import matplotlib
+matplotlib.use("Agg")  # render plots without a display (server)
 import matplotlib.pyplot as plt
 import io
 import base64
@@ -108,7 +110,7 @@ def forecast_view():
     return render_template('forecast.html', graph=graph)
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=False)
 
 
 
