@@ -1,0 +1,52 @@
+{
+  "weeks": {
+    "test_rows": 1743,
+    "test_days": 73,
+    "baseline": {
+      "mae": 299.7,
+      "r2": -0.029
+    },
+    "weather_only": {
+      "mae": 308.0,
+      "r2": -0.173
+    },
+    "time_season": {
+      "mae": 84.1,
+      "r2": 0.798
+    },
+    "time_season_weather": {
+      "mae": 93.0,
+      "r2": 0.769
+    },
+    "solarcast": {
+      "mae": 85.7,
+      "r2": 0.791
+    },
+    "range_coverage": 0.617
+  },
+  "days": {
+    "test_rows": 1751,
+    "test_days": 73,
+    "baseline": {
+      "mae": 265.3,
+      "r2": -0.002
+    },
+    "weather_only": {
+      "mae": 246.8,
+      "r2": -0.013
+    },
+    "time_season": {
+      "mae": 58.4,
+      "r2": 0.826
+    },
+    "time_season_weather": {
+      "mae": 65.8,
+      "r2": 0.812
+    },
+    "solarcast": {
+      "mae": 60.0,
+      "r2": 0.833
+    },
+    "range_coverage": 0.656
+  }
+}
